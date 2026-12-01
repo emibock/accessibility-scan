@@ -33,9 +33,14 @@ class Crawler:
             auth = self.config.get("authentication")
             if auth:
                 await self._authenticate(page, auth)
-
-            # Queue-based crawling (not recursive)
-            self.to_visit = [self.start_url]
+                # After auth, use current URL as start (handles redirects like /login → /overview)
+                current_url = page.url
+                self.to_visit = [current_url]
+                # Update base domain in case of redirect
+                self.base_domain = urlparse(current_url).netloc
+            else:
+                # No auth, start from configured start_url
+                self.to_visit = [self.start_url]
 
             while self.to_visit and len(self.visited) < self.max_pages:
                 url = self.to_visit.pop(0)
