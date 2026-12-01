@@ -259,9 +259,21 @@ Ensures screen reader users get meaningful image descriptions, not useless gener
         if has_submit:
             # Use provided submit selector or default
             submit_selector = submit_sel or "button[type='submit']"
+
+            # Store current URL to detect redirect
+            current_url = page.url
+
             await page.click(submit_selector)
 
-        # Wait for success indicator
-        success = auth.get("success_indicator")
-        if success:
-            await page.wait_for_selector(success, timeout=10000)
+            # Wait for success indicator OR URL change
+            success = auth.get("success_indicator")
+            if success:
+                # Wait for specific element
+                await page.wait_for_selector(success, timeout=10000)
+            else:
+                # No success indicator - wait for URL to change (redirect after login)
+                try:
+                    await page.wait_for_url(lambda url: url != current_url, timeout=10000)
+                except Exception:
+                    # URL didn't change, wait a bit anyway for page to settle
+                    await page.wait_for_timeout(2000)
