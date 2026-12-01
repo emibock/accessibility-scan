@@ -40,6 +40,16 @@
                     </div>
 
                     <div class="form-group">
+                        <label for="settle_ms">Settle Delay (milliseconds)</label>
+                        <input type="number" id="settle_ms" name="settle_ms"
+                               value="{{ config.settle_ms if config else 0 }}" min="0" step="100">
+                        <small><strong>For React/Vue/Angular apps:</strong> Wait time after page load before scanning.
+                        Client-rendered apps need time to paint content. Without this, you may get false positives like
+                        "missing heading" when the heading exists but hasn't rendered yet.
+                        <br><strong>Recommended:</strong> 0ms for server-rendered sites, 2000-4000ms for SPAs like AAP/Backstage.</small>
+                    </div>
+
+                    <div class="form-group">
                         <label>
                             <input type="checkbox" name="crawl" id="crawl"
                                    {% if config and config.crawl %}checked{% endif %}>
@@ -65,17 +75,17 @@
                         <label for="login_url">Login URL</label>
                         <input type="url" id="login_url" name="login_url"
                                placeholder="https://example.com/login">
-                        <small>Leave blank if no authentication needed. If provided, username and password are required.</small>
+                        <small>Leave blank if no authentication needed. Supports both traditional (username+password) and click-only (SSO, guest login) authentication.</small>
                     </div>
 
                     <div id="authFields" style="display:none;">
                         <div class="form-group">
-                            <label for="username">Username *</label>
+                            <label for="username">Username <em>(optional for click-only auth)</em></label>
                             <input type="text" id="username" name="username">
                         </div>
 
                         <div class="form-group">
-                            <label for="password">Password *</label>
+                            <label for="password">Password <em>(optional for click-only auth)</em></label>
                             <input type="password" id="password" name="password">
                         </div>
 
@@ -101,10 +111,10 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="success_indicator">Success Indicator (CSS selector)</label>
+                            <label for="success_indicator">Success Indicator <em>(optional)</em></label>
                             <input type="text" id="success_indicator" name="success_indicator"
                                    placeholder=".user-menu">
-                            <small>Element visible after successful login</small>
+                            <small>CSS selector for element visible after successful login. Can be left blank - scanner will continue after clicking submit button.</small>
                         </div>
                     </div>
                 </section>

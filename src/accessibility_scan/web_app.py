@@ -93,23 +93,37 @@ def start_scan():
         "max_pages": int(request.form.get("max_pages", 50)),
         "headless": True,
         "wcag_level": request.form.get("wcag_level", "2.2"),
+        "settle_ms": int(request.form.get("settle_ms", 0)),
     }
 
-    # Auth if provided (all required fields)
+    # Auth if provided
+    # Supports both credential-based and click-only (SSO/guest) authentication
     login_url = request.form.get("login_url")
     username = request.form.get("username")
     password = request.form.get("password")
+    submit_selector = request.form.get("submit_selector")
 
-    if login_url and username and password:
+    # Need either credentials OR a submit button to click
+    has_credentials = login_url and username and password
+    has_submit_only = login_url and submit_selector and not username
+
+    if has_credentials or has_submit_only:
         config["authentication"] = {
             "login_url": login_url,
-            "username": username,
-            "password": password,
-            "username_selector": request.form.get("username_selector") or "input[name='username']",
-            "password_selector": request.form.get("password_selector") or "input[name='password']",
-            "submit_selector": request.form.get("submit_selector") or "button[type='submit']",
-            "success_indicator": request.form.get("success_indicator", ""),
+            "submit_selector": submit_selector or "button[type='submit']",
         }
+
+        # Add credentials if provided (optional for click-only auth)
+        if username and password:
+            config["authentication"]["username"] = username
+            config["authentication"]["password"] = password
+            config["authentication"]["username_selector"] = request.form.get("username_selector") or "input[name='username']"
+            config["authentication"]["password_selector"] = request.form.get("password_selector") or "input[name='password']"
+
+        # Success indicator is always optional
+        success_indicator = request.form.get("success_indicator", "").strip()
+        if success_indicator:
+            config["authentication"]["success_indicator"] = success_indicator
 
     # Init scan state
     scans[scan_id] = {
