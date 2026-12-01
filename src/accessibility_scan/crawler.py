@@ -102,8 +102,14 @@ class Crawler:
 
             parsed = urlparse(link)
             if parsed.netloc == self.base_domain:
-                # Normalize: remove fragments and query params
+                # Normalize URL, preserving hash fragments for SPAs (React Router, Angular, etc.)
+                # Many SPAs use hash-based routing: /#/jobs, /#/templates, etc.
                 normalized = f"{parsed.scheme}://{parsed.netloc}{parsed.path}"
+
+                # Preserve hash fragment if present (critical for SPAs like AAP)
+                if parsed.fragment:
+                    normalized += f"#{parsed.fragment}"
+
                 normalized = normalized.rstrip('/')
 
                 if normalized and normalized not in self.visited and normalized not in self.to_visit:
