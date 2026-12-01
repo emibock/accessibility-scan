@@ -32,26 +32,10 @@ class Crawler:
             # Auth if needed
             auth = self.config.get("authentication")
 
-            # DEBUG: Write to file
-            with open('/tmp/crawler-debug.log', 'w') as f:
-                f.write(f"Auth config present: {bool(auth)}\n")
-                if auth:
-                    f.write(f"Login URL: {auth.get('login_url')}\n")
-                    f.write(f"Has username: {bool(auth.get('username'))}\n")
-                    f.write(f"Has password: {bool(auth.get('password'))}\n")
-
             if auth:
                 await self._authenticate(page, auth)
                 # After auth, use current URL as start (handles redirects like /login → /overview)
                 current_url = page.url
-
-                # DEBUG: Write post-auth state
-                with open('/tmp/crawler-debug.log', 'a') as f:
-                    f.write(f"\nAfter auth:\n")
-                    f.write(f"  Current URL: {current_url}\n")
-                    f.write(f"  Original start_url: {self.start_url}\n")
-                    f.write(f"  Will start crawling from: {current_url}\n")
-
                 self.to_visit = [current_url]
                 # Update base domain in case of redirect
                 self.base_domain = urlparse(current_url).netloc
@@ -108,13 +92,6 @@ class Crawler:
                     .filter(href => href && href.startsWith('http'));
             }""")
 
-            # DEBUG: Write crawl progress
-            with open('/tmp/crawler-debug.log', 'a') as f:
-                f.write(f"\nCrawling: {url}\n")
-                f.write(f"  Found {len(links)} links\n")
-                if len(links) > 0:
-                    f.write(f"  First 5: {links[:5]}\n")
-
             if self.verbose:
                 print(f"  Found {len(links)} links")
 
@@ -144,12 +121,6 @@ class Crawler:
                 if normalized and normalized not in self.visited and normalized not in self.to_visit:
                     self.to_visit.append(normalized)
                     new_links += 1
-
-        # DEBUG: Write queue update
-        with open('/tmp/crawler-debug.log', 'a') as f:
-            f.write(f"  Added {new_links} new links to queue\n")
-            f.write(f"  Queue size: {len(self.to_visit)}\n")
-            f.write(f"  Visited: {len(self.visited)}\n")
 
         if self.verbose and new_links > 0:
             print(f"  Added {new_links} new links to queue")

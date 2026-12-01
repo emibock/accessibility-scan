@@ -87,20 +87,6 @@ def start_scan():
     """Start new scan"""
     scan_id = uuid.uuid4().hex[:8]
 
-    # DEBUG: Write form data to file for debugging
-    import json
-    debug_data = {}
-    for key in request.form:
-        value = request.form[key]
-        if key == 'password' and value:
-            debug_data[key] = f"***{value[-2:]}" if len(value) >= 2 else "***"
-        else:
-            debug_data[key] = value
-
-    with open('/tmp/scan-form-debug.json', 'w') as f:
-        json.dump(debug_data, f, indent=2)
-        f.write(f"\n\nScan ID: {scan_id}\n")
-
     # Build config from form
     config = {
         "start_url": request.form["start_url"],
@@ -287,18 +273,6 @@ def download(scan_id, filename):
 def run_scan(scan_id: str, config: dict, crawl: bool):
     """Run scan in background thread"""
     try:
-        # DEBUG: Log config (temporarily for troubleshooting)
-        import json
-        debug_config = {k: v for k, v in config.items() if k != 'authentication'}
-        if 'authentication' in config:
-            debug_config['authentication'] = {
-                'login_url': config['authentication'].get('login_url'),
-                'username': config['authentication'].get('username'),
-                'password': '***' + (config['authentication'].get('password', '')[-2:] if config['authentication'].get('password') else ''),
-                'has_selectors': bool(config['authentication'].get('username_selector'))
-            }
-        print(f"\n🐛 DEBUG - Scan {scan_id} config:", json.dumps(debug_config, indent=2))
-
         # Discover URLs
         if crawl:
             scans[scan_id]["message"] = "Discovering pages..."
